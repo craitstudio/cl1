@@ -1,0 +1,108 @@
+﻿________________
+
+
+1. 5-Qubit Quantum Fourier Transform (QFT) Implementation
+Code in Detail
+This code implements the Quantum Fourier Transform (QFT) for a 5-qubit system.
+1. Setup: It imports necessary Qiskit components (QuantumCircuit, QuantumRegister, ClassicalRegister, QFT) and the AerSimulator backend.
+2. Registration: A 5-qubit quantum register (q) and a 5-bit classical register (c) are instantiated.
+3. Initial State Preparation: The circuit is initialized, and a Hadamard gate (h) is applied to all qubits (circuit.h(q)). Specific X gates are then applied to qubits 4, 2, and 0 (q, q, q), which prepares a specific input state for the QFT.
+4. QFT Application: The program uses the dedicated QFT library function to generate the transformation circuit. This specific instantiation sets num_qubits=5, uses no approximation (approximation_degree=0), and explicitly includes qubit swaps (do_swaps=True), ensuring the correct canonical output order. This generated QFT circuit is then appended to the main circuit.
+5. Execution: Quibits are measured and stored in the classical register (circuit.measure(q,c)). The circuit is transpiled for the simulator and run for 1000 shots. The resulting measurement distribution (counts) is retrieved and printed.
+Keywords Related to the Code
+* QFT: The core algorithm implemented, available as a library function in Qiskit.
+* X gate (x): Used to flip the state of specific qubits during initial state preparation.
+* Hadamard gate (h): Applied across all qubits initially.
+* do_swaps=True: Ensures the QFT output is in the standard order.
+* approximation_degree=0: Specifies that the full, exact QFT circuit is used, without optimization or approximation.
+* shots=1000: The number of times the circuit is executed on the simulator.
+Topics Related to the Code
+* Quantum Fourier Transform: This is a key component of phase estimation, period finding, and Shor's algorithm.
+* State Preparation: Defining the initial state of the qubits before the main algorithm is applied.
+* Circuit Library Functions: Using optimized, pre-built components (like the QFT circuit) instead of constructing all gates manually.
+________________
+
+
+2. Quantum Error Correction and Noise Mitigation
+Code in Detail
+This implementation demonstrates modeling quantum noise and applying a basic mitigation technique to a simple entangled circuit.
+1. Circuit Definition: A 3-qubit circuit (qc) is created. It prepares a Bell-like state by applying a Hadamard gate to qubit 0 (qc.h(0)) and then using CNOT gates (cx) to entangle qubit 0 with qubits 1 and 2 (qc.cx(0,1), qc.cx(0,2)). All qubits are then measured.
+2. Noise Model Creation: A NoiseModel is initialized. The code defines two types of depolarizing errors: a 1-qubit error with a probability of 0.01 and a 2-qubit error with a probability of 0.02.
+3. Error Assignment: These errors are mapped to gate types: the 1-qubit error is applied to universal single-qubit gates ('u3', 'x', 'h'), and the 2-qubit error is applied to the two-qubit gate, CNOT ('cx').
+4. Noisy Execution: The circuit is executed on the AerSimulator while passing the defined noise_model. It runs for 1024 shots, yielding the raw noisy_counts.
+5. Mitigation: A simple mitigation technique is applied: the raw noisy_counts are scaled by a factor of (1 - 0.02), which attempts to correct for the expected 2-qubit gate error. Both the original noisy counts and the mitigated counts are printed and plotted using plot_histogram.
+Keywords Related to the Code
+* NoiseModel: The Qiskit object used to define and store realistic physical imperfections in a quantum device model.
+* depolarizing_error: A specific type of quantum noise added to the model, causing the qubit state to randomly become mixed.
+* qc.cx: The CNOT gate, which is specifically targeted by the 2-qubit depolarizing error.
+* noisy_counts / mitigated_counts: The result data before and after the post-processing correction.
+* u3, x, h: Gate types targeted by the single-qubit error.
+Topics Related to the Code
+* Quantum Noise Modeling: Simulating the effects of decoherence and gate infidelity on quantum circuits, essential for bridging the gap between ideal theory and physical hardware.
+* Error Correction/Mitigation: Techniques used to reduce the detrimental impact of noise on computation results.
+* Entanglement: The circuit prepares an entangled state using Hadamard and CNOT gates.
+________________
+
+
+3. Tarrataca's 3-Puzzle System using Grover's Algorithm
+Code in Detail
+This code implements the structure of Grover's Algorithm to solve the 3-puzzle problem.
+1. Circuit Function: The logic is encapsulated in a function, create_3_puzzle_circuit, which sets up 3 quantum registers (qr) and 3 classical registers (cr).
+2. Initialization: The circuit starts in the $|000\rangle$ state. CNOT gates are applied sequentially (qc.cx(qr, qr), qc.cx(qr, qr)) to "exchange positions of qubits".
+3. Superposition: Hadamard gates (qc.h) are applied to all three qubits to create an equal superposition of all possible states.
+4. Grover Operator Definition: The core component of the search, the oracle, is defined (here, a placeholder applying a Z gate to qubit 0 is used for illustration). The GroverOperator is then instantiated using this oracle.
+5. Execution: The grover_operator is appended to the circuit, and measurement is performed. The circuit is transpiled and executed on the AerSimulator for 1024 shots. The resulting measurement outcomes (counts) are retrieved, printed, and visualized using Seaborn and Matplotlib.
+Keywords Related to the Code
+* GroverOperator: The unitary operation that combines the oracle and the diffusion operator, central to Grover's algorithm.
+* oracle: The component that marks the desired solution state(s).
+* qc.h: Used to create the initial superposition necessary for the search space.
+* qc.cx: Used in the initial setup for state manipulation or exchange.
+* 3-puzzle problem: The specific problem mapped onto the quantum search framework.
+* seaborn, matplotlib: Libraries used for visualization of the measurement results.
+Topics Related to the Code
+* Grover's Algorithm: A quantum search algorithm that provides a quadratic speedup over classical search methods.
+* Quantum Search: The process of using quantum mechanics to quickly find a specific item in an unstructured database or solution space.
+* Oracle Construction: The necessary step of designing a sub-circuit that identifies the desired solution state.
+________________
+
+
+4. Quantum Random Number Generation (QRNG)
+Code in Detail
+This code implements a simple yet powerful method for generating true random numbers using quantum mechanics.
+1. Setup: A 16-qubit quantum register (q) and a 16-bit classical register (c) are defined.
+2. Randomness Introduction: Hadamard gates (h) are applied to all 16 qubits (circuit.h(range(16)) or circuit.h(q)). This puts all qubits into a maximal superposition, meaning they have an equal probability of measuring 0 or 1.
+3. Measurement: The qubits are measured, collapsing the superposition state into a definite classical bit string.
+4. Execution and Extraction: The circuit is executed on the simulator (either qasm_simulator or AerSimulator) using only one shot (shots=1). This single measurement result, which is truly random due to the laws of quantum mechanics, is captured as a bit string key in the counts dictionary.
+5. Conversion: The resulting bit string is converted into a decimal number (random_number) and formatted into a 16-bit binary representation (binary_number).
+Keywords Related to the Code
+* shots=1: The critical parameter that ensures only a single, unique quantum measurement outcome is recorded, necessary for generating a non-deterministic random number.
+* circuit.h(range(16)): Applying Hadamard gates to all 16 qubits.
+* random_number (decimal) / binary_number: The output formats of the generated random value.
+* qasm_simulator / AerSimulator: The execution backend used to sample the quantum process.
+Topics Related to the Code
+* Quantum Random Number Generation (QRNG): Leveraging the inherent randomness of quantum measurement (the collapse of superposition) to generate true, non-deterministic random numbers.
+* Maximal Superposition: The state achieved by applying Hadamard gates, where all outcomes are equally probable.
+* Single-Shot Measurement: The fundamental procedure required for extracting a single random sequence from a quantum process.
+________________
+
+
+5. Quantum Teleportation Algorithm
+Code in Detail
+This code implements the Quantum Teleportation protocol, which transfers a quantum state from one qubit to another using entanglement and classical communication.
+1. State Initialization: A 3-qubit circuit is created. The state to be teleported is prepared on qubit 0 (the "message" qubit) by applying an X gate (circuit.x(0)), setting it to the $|1\rangle$ state.
+2. Entanglement Generation (Bell Pair): A Bell pair is created between qubits 1 and 2 (the "channel" qubits) by applying a Hadamard gate to qubit 1 and a CNOT gate between qubits 1 and 2 (circuit.h(1), circuit.cx(1, 2)).
+3. Bell State Measurement: The message qubit (0) is processed with the first channel qubit (1). A CNOT gate is applied between 0 and 1 (circuit.cx(0, 1)), followed by a Hadamard gate on qubit 0 (circuit.h(0)). Qubits 0 and 1 are then measured, collapsing the state and yielding two classical bits.
+4. Conditional Operations: The final target qubit (qubit 2) receives its state based on the two classical measurement results:
+   * A CNOT gate is applied between qubits 1 and 2 (circuit.cx(1, 2)).
+   * A Controlled-Z gate (cz) is applied between qubits 0 and 2 (circuit.cz(0, 2)). These gates conditionally correct the state of qubit 2 to match the original state of qubit 0.
+5. Execution: The circuit is executed on the AerSimulator for 1024 shots, and the measurement outcomes are retrieved and visualized.
+Keywords Related to the Code
+* circuit.x(0): Sets the initial state to be teleported.
+* circuit.cx(1, 2) / circuit.h(1): Gates used to create the initial Bell pair (entanglement).
+* Bell Measurement: The process involving cx(0, 1) and h(0) followed by measurement, collapsing the state of the sender's qubits.
+* cz(0, 2): The Controlled-Z gate, used as a conditional operation based on measurement outcomes to complete the teleportation.
+* barrier: Used to visually and operationally separate distinct stages of the protocol.
+Topics Related to the Code
+* Quantum Teleportation: A protocol demonstrating how to transfer a quantum state across a distance using entanglement and classical information.
+* Entanglement as a Resource: Using an entangled pair (Bell state) to facilitate the transfer of quantum information.
+* Conditional Operations: Applying quantum gates (like CNOT and CZ) to a qubit based on the classical measurement outcomes of other qubits.
